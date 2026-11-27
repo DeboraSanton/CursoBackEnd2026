@@ -12,7 +12,7 @@
 
         <div style="margin-bottom: 15px;">
             <label style="display: block; font-size: 0.85rem; color: #cbd5e1; margin-bottom: 5px;">Título da Ocorrência</label>
-            <input type="text" name="titulo" required placeholder="Ex.: Superaquecimento do mancal frontal" style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; box-sizing: border-box;">
+            <input type="text" name="titulo" value="{{ old('titulo') }}" required placeholder="Ex.: Superaquecimento do mancal frontal" style="width: 100%; padding: 10px; border-radius: 5px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; box-sizing: border-box;">
         </div>
 
         <div style="margin-bottom: 15px;">

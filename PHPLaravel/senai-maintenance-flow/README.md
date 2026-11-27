@@ -1,58 +1,126 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Testes de Validação Técnica — Maintenance Flow
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+## 1. Sobre os testes
 
-## About Laravel
+Esta etapa teve como objetivo verificar o funcionamento das principais funcionalidades do sistema **Maintenance Flow**, desenvolvido com Laravel. Foram realizados oito testes de validação técnica para conferir a renderização das páginas, a organização dos componentes, o funcionamento das estruturas Blade e a segurança na exibição das informações.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## 2. Testes realizados
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### Teste 1 — Renderização do Dashboard
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+**Objetivo:** Verificar se a página inicial do sistema é carregada corretamente e redireciona para o Dashboard.
 
-## Learning Laravel
+**Procedimento:** Acessar `http://localhost:8000/` e verificar o redirecionamento para `/dashboard`.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+**Resultado:** O Dashboard foi carregado corretamente, apresentando os quatro cards de indicadores (KPIs), com suas respectivas informações e cores.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+**Evidência:**
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+![alt text](image.png)
 
-## Agentic Development
+---
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### Teste 2 — Layout Mestre Compartilhado
 
-```bash
-composer require laravel/boost --dev
+**Objetivo:** Verificar se as páginas do sistema utilizam o mesmo layout principal.
 
-php artisan boost:install
-```
+**Procedimento:** Navegar entre as páginas Dashboard, Equipamentos e Ordens de Serviço.
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+**Resultado:** Foi possível verificar a padronização da barra superior, do rodapé e dos demais elementos visuais. O menu também destaca a página atual por meio da classe `ativo`.
 
-## Contributing
+**Evidência:**
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+![alt text](image-1.png)
+![alt text](image-2.png)
+![alt text](image-3.png)
 
-## Code of Conduct
+---
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### Teste 3 — Loop de Equipamentos
 
-## Security Vulnerabilities
+**Objetivo:** Validar o funcionamento do loop `@forelse` e da variável especial `$loop` do Blade.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+**Procedimento:** Acessar a página de Equipamentos e observar a apresentação dos registros.
 
-## License
+**Resultado:** Os registros são apresentados com cores alternadas nas linhas da tabela. O primeiro equipamento recebe a identificação `[Top 1]`, utilizando as propriedades `$loop->even` e `$loop->first`.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+**Evidência:**
+
+![alt text](image-5.png)
+
+---
+
+### Teste 4 — Tratamento de Lista Vazia
+
+**Objetivo:** Verificar o comportamento do sistema quando nenhum registro corresponde aos filtros selecionados.
+
+**Procedimento:** Acessar a rota `/ordens?status=inexistente`.
+
+**Resultado:** O sistema apresentou a mensagem informando que nenhuma ordem de serviço foi localizada com os critérios selecionados, evitando que a tabela fique sem uma indicação para o usuário.
+
+**Evidência:**
+
+![alt text](image-4.png)
+
+---
+
+### Teste 5 — Proteção contra XSS
+
+**Objetivo:** Verificar a proteção contra ataques de Cross-Site Scripting (XSS) na exibição dos dados.
+
+**Procedimento:** Cadastrar uma ordem de serviço utilizando como título o seguinte conteúdo:
+
+`<script>alert('Ataque XSS!');</script>`
+
+Em seguida, acessar a listagem de Ordens de Serviço.
+
+**Resultado:** O conteúdo foi exibido como texto, sem executar o código JavaScript. Isso ocorre porque o Blade utiliza a sintaxe `{{ }}`, que realiza o escape dos dados exibidos na página.
+
+**Evidência:**
+
+[alt text](image-6.png)
+---
+
+### Teste 6 — Inspeção das Views Compiladas
+
+**Objetivo:** Verificar a compilação dos arquivos Blade pelo Laravel.
+
+Procedimento: Acessar a pasta storage/framework/views e inspecionar os arquivos PHP gerados pelo framework.
+
+Resultado: Foram encontrados arquivos PHP compilados contendo chamadas como echo e(...), demonstrando a conversão das expressões Blade em código PHP e o tratamento de escape das informações.
+
+**Evidência:**
+![alt text](image-7.png)
+---
+
+
+### Teste 7 — Limpeza das Views Compiladas
+
+**Objetivo:** Verificar o funcionamento do comando responsável por limpar os arquivos de views compiladas.
+
+**Procedimento:** Executar o comando:
+
+`php artisan view:clear`
+
+Depois, acessar novamente uma página do sistema e verificar a geração dos arquivos compilados.
+
+**Resultado:** O comando realizou a limpeza das views compiladas. Após acessar novamente as páginas, o Laravel gerou os arquivos necessários para a renderização.
+
+**Evidência:**
+![alt text](image-8.png)
+![alt text](image-9.png)
+---
+
+
+### Teste 8 — Funcionamento de @push e @stack
+
+**Objetivo:** Verificar a utilização das diretivas @push e @stack para organizar a inclusão de scripts nas páginas.
+
+**Procedimento:** Acessar os detalhes de uma ordem de serviço por meio do botão **Ver Ficha** e inspecionar a estrutura da página utilizando as ferramentas de desenvolvedor do navegador (F12).
+
+**Resultado:** Foi possível verificar a inclusão do script da página no local definido pela diretiva @stack('scripts'), presente no layout principal, permitindo organizar os scripts específicos de cada página.
+
+**Evidência:**
+![alt text](image-10.png)
+---
+
